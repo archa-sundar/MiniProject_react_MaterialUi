@@ -1,242 +1,245 @@
+import React, { useEffect, useState } from "react";
 
-
-
-
-import React from 'react'
 import {
   Box,
   Typography,
   TextField,
   Button,
-  MenuItem
-} from '@mui/material'
-import { FaArrowRight } from "react-icons/fa";
+  MenuItem,
+  Card,
+  Grid,
+} from "@mui/material";
+
+import { Link, useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const AddEvent = () => {
-  
-      
-return (
-  <Box
-    sx={{
-      background: 'purple',
-      p: 3
-    }}
-  >
-    
-    
-       
+  const navigate = useNavigate();
+  const [eventData, setEventData] = useState({
+    name: "",
+    category: "",
+    date: "",
+    time: "",
+    location: "",
+    organiser: "",
+    description: "",
+  });
+  const { id } = useParams();
+  useEffect(() => {
+    if (id) {
+      getEvent();
+    }
+  }, [id]);
+  const getEvent = async () => {
+    try {
+      let apiResponse = await axios.get(`https://event-management-system-react.onrender.com/events/${id}`);
+      setEventData(apiResponse.data);
+    } catch (error) {
+      console.log(error);
+      toast.error("api calling failed");
+    }
+  };
 
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            fontWeight: 'bold',
-            textAlign: 'center',
-            color: 'white',
-            mb: 1
-          }}
-        >
-          Create Event
+  const updateEvent = (e) => {
+    setEventData({ ...eventData, [e.target.name]: e.target.value });
+  };
+
+  const createEvent = async () => {
+    try {
+      let apiResponse = await axios.post(
+        `https://event-management-system-react.onrender.com/events`,
+        eventData,
+      );
+
+      if (apiResponse.status == 201) {
+        toast.success("event created succesfully");
+        navigate("/view-events");
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("api calling failed");
+    }
+  };
+  const editEvent = async () => {
+    try {
+      let apiResponse = await axios.put(
+        `https://event-management-system-react.onrender.com/events/${id}`,
+        eventData,
+      );
+      setEventData(apiResponse.data);
+      toast.success("Updated Succesfully");
+      navigate("/view-events");
+    } catch (error) {
+      console.log(error);
+      toast.error("api calling failed");
+    }
+  };
+
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        backgroundColor: "white",
+        p: 4,
+      }}
+    >
+      <Typography
+        variant="h4"
+        sx={{ fontWeight: "bold", color: "purple", textAlign: "center", mb: 1 }}
+      >
+        Create New Event
+      </Typography>
+      <Typography sx={{ color: "purple", textAlign: "center", mb: 4 }}>
+        Add all the necessary information about your event.
+      </Typography>
+
+      {/* Form Card */}
+
+      <Card
+        sx={{
+          maxWidth: 850,
+          mx: "auto",
+          p: 4,
+          borderRadius: 3,
+          boxShadow: 3,
+        }}
+      >
+        <Typography variant="h6" fontWeight="bold" color="purple" mb={3}>
+          Event Information
         </Typography>
 
-        <Typography
-          sx={{
-            color: 'white',
-            textAlign: 'center',
-            mb: 4
-          }}
-        >
-          Add all the necessary information about your event.
-        </Typography>
+        <Grid container spacing={3}>
+          <Grid xs={12} sm={6}>
+            <TextField
+              fullWidth
+              name="name"
+              label="name"
+              placeholder="Enter event name"
+              value={eventData.name}
+              onChange={updateEvent}
+              sx={{ width: "600px" }}
+            />
+            <br />
+          </Grid>
 
-       
+          <Grid xs={12} sm={6}>
+            <TextField
+              select
+              fullWidth
+              name="category"
+              label="category"
+              value={eventData.category}
+              onChange={updateEvent}
+              sx={{ width: "100px" }}
+            >
+              <MenuItem value="Conference">Conference</MenuItem>
+              <MenuItem value="Workshop">Workshop</MenuItem>
+              <MenuItem value="Concert">Concert</MenuItem>
+              <MenuItem value="Festival">Festival</MenuItem>
+              <MenuItem value="Sports">Sports</MenuItem>
+              <MenuItem value="Other">Other</MenuItem>
+            </TextField>
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              name="date"
+              label="date"
+              placeholder="dd-mm-yyyy"
+              value={eventData.date}
+              onChange={updateEvent}
+              sx={{ width: "400px" }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              name="time"
+              label="time"
+              placeholder="hr:mm am/pm"
+              value={eventData.time}
+              onChange={updateEvent}
+              sx={{ width: "400px" }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              name="location"
+              label="location"
+              placeholder="Enter event location"
+              value={eventData.location}
+              onChange={updateEvent}
+              sx={{ width: "400px" }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              name="organiser"
+              label="organiser"
+              placeholder="Enter organizer name"
+              value={eventData.organiser}
+              onChange={updateEvent}
+              sx={{ width: "400px" }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              name="description"
+              label="description"
+              placeholder="Write about your event..."
+              value={eventData.description}
+              onChange={updateEvent}
+              sx={{ width: "800px" }}
+            />
+          </Grid>
+        </Grid>
 
         <Box
           sx={{
-            backgroundColor: 'white',
-            p: 4,
-            borderRadius: 4,
-            boxShadow: 4
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: 2,
+            mt: 4,
           }}
         >
-
-        
-
-          <Typography
+          <Button
+            component={Link}
+            to="/"
+            variant="outlined"
             sx={{
-              color: 'blue',
-              fontWeight: 'bold',
-              mb: 1
+              color: "purple",
+              borderColor: "purple",
+              px: 4,
             }}
           >
-            Event Name
-          </Typography>
+            Cancel
+          </Button>
 
-          <TextField
-            fullWidth
-            label="Event Name"
-            placeholder="Enter event name"
-            sx={{ mb: 3 }}
-          />
-
-         
-
-          <Typography
+          <Button
+            variant="contained"
+            onClick={id ? editEvent : createEvent}
             sx={{
-              color: 'blue',
-              fontWeight: 'bold',
-              mb: 1
+              backgroundColor: "purple",
+              px: 4,
             }}
           >
-            Category
-          </Typography>
-
-          <TextField
-            fullWidth
-            select
-            label="Category"
-            defaultValue=""
-            sx={{ mb: 3 }}
-          >
-            <MenuItem value="College">College</MenuItem>
-            <MenuItem value="Music">Music</MenuItem>
-            <MenuItem value="Sports">Sports</MenuItem>
-            <MenuItem value="Technology">Technology</MenuItem>
-            <MenuItem value="Other">Other</MenuItem>
-          </TextField>
-
-    
-
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 3,
-              mb: 3
-            }}
-          >
-
-            <Box>
-              <Typography
-                sx={{
-                  color: 'blue',
-                  fontWeight: 'bold',
-                  mb: 1
-                }}
-              >
-                Date
-              </Typography>
-
-              <TextField
-                fullWidth
-                type="date"
-                
-              />
-            </Box>
-
-            <Box>
-              <Typography
-                sx={{
-                  color: 'blue',
-                  fontWeight: 'bold',
-                  mb: 1
-                }}
-              >
-                Time
-              </Typography>
-
-              <TextField
-                fullWidth
-                type="time"
-               
-              />
-            </Box>
-
-          </Box>
-
-       
-
-          <Typography
-            sx={{
-              color: 'blue',
-              fontWeight: 'bold',
-              mb: 1
-            }}
-          >
-            Location Details
-          </Typography>
-
-          <TextField
-            fullWidth
-            label="Venue / Location"
-            placeholder="Enter venue or address"
-            sx={{ mb: 3 }}
-          />
-
-       
-
-          <Typography
-            sx={{
-              color: 'blue',
-              fontWeight: 'bold',
-              mb: 1
-            }}
-          >
-            Additional Information
-          </Typography>
-
-          <TextField
-            fullWidth
-            multiline
-            rows='4'
-            label="Description"
-            placeholder="Write something about the event..."
-          />
-
-        
-
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 2,
-              mt: 4
-            }}
-          >
-
-            <Button
-              variant="outlined"
-              sx={{
-                color: 'blue',
-                borderColor: 'blue',
-                px: 4,
-                py: 1
-                }
-              }
-            >
-              Cancel
-            </Button>
-
-            <Button
-              variant="contained"
-              sx={{
-                backgroundColor: 'blue',
-                px: 4,
-                py: 1,
-                
-              }}
-            >
-              Create Event
-            </Button>
-
-          </Box>
-
+            {id ? "Update Event" : "Create Event"}
+          </Button>
         </Box>
-      </Box>
- 
-    
-  )
-}
+      </Card>
+    </Box>
+  );
+};
 
-export default AddEvent
+export default AddEvent;
